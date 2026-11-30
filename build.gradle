@@ -1,6 +1,6 @@
 plugins {
     id 'java'
-    id 'pl.allegro.tech.build.axion-release' version '1.21.1'
+    id 'pl.allegro.tech.build.axion-release' version '1.21.2'
 }
 
 scmVersion {
@@ -45,7 +45,7 @@ subprojects {
     }
 
     dependencies {
-        testImplementation platform('org.junit:junit-bom:6.1.0')
+        testImplementation platform('org.junit:junit-bom:6.1.1')
         testImplementation 'org.junit.jupiter:junit-jupiter'
         testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     }
