@@ -572,7 +572,7 @@ public final class ProjectIndex implements AutoCloseable {
                     // this guard a 50-file Kotlin module would
                     // surface a misleading
                     // {@code "Kotlin file failed to parse with
-                    // embeddable 2.1.20; counted into
+                    // embeddable 2.4.21; counted into
                     // DISCOVERY_INCOMPLETE."} hint alongside the
                     // accurate
                     // {@code "Kotlin embeddable failed to load: ..."}

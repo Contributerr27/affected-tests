@@ -82,7 +82,7 @@ public final class KotlinDiagnostics {
      * functional test pins the version in the shaded JAR so a drift
      * surfaces at TestKit-build latency, not at adopter-CI latency.
      */
-    public static final String EMBEDDABLE_VERSION = "2.1.20";
+    public static final String EMBEDDABLE_VERSION = "2.4.21";
 
     /**
      * Cap on the number of distinct samples preserved per category.

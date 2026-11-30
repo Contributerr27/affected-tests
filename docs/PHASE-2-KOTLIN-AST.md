@@ -321,7 +321,7 @@ written to avoid.
 // affected-tests-core/build.gradle — compileOnly because the gradle
 // module is the one that ships the shaded JAR; the core module only
 // needs the compile-time classes for KotlinLanguageParser.
-compileOnly 'org.jetbrains.kotlin:kotlin-compiler-embeddable:2.1.20'
+compileOnly 'org.jetbrains.kotlin:kotlin-compiler-embeddable:2.4.21'
 
 // affected-tests-core/build.gradle — testImplementation because PR #3
 // adds unit tests in core that exercise KotlinLanguageParser against a
@@ -329,24 +329,24 @@ compileOnly 'org.jetbrains.kotlin:kotlin-compiler-embeddable:2.1.20'
 // `NoClassDefFoundError` on the first KotlinCoreEnvironment reference
 // because the embeddable is not on testRuntimeClasspath under the
 // compileOnly scope alone.
-testImplementation 'org.jetbrains.kotlin:kotlin-compiler-embeddable:2.1.20'
+testImplementation 'org.jetbrains.kotlin:kotlin-compiler-embeddable:2.4.21'
 
 // affected-tests-gradle/build.gradle — implementation so shadowJar
 // pulls the artifact onto the published classpath.
-implementation 'org.jetbrains.kotlin:kotlin-compiler-embeddable:2.1.20'
+implementation 'org.jetbrains.kotlin:kotlin-compiler-embeddable:2.4.21'
 ```
 
-The `kotlin-compiler-embeddable:2.1.20` POM (verified against
-`repo1.maven.org`) declares these runtime deps that the relocation rules
+The `kotlin-compiler-embeddable:2.4.21` POM (verified against
+`repo1.maven.org`) declares these deps that the relocation rules
 in Section 5 must address:
 
-- `org.jetbrains.kotlin:kotlin-stdlib:2.1.20` — `kotlin.*`
-- `org.jetbrains.kotlin:kotlin-script-runtime:2.1.20` — `kotlin.*`
+- `org.jetbrains.kotlin:kotlin-build-tools-api:2.4.21` — `org.jetbrains.kotlin.buildtools.*`
+  (new since 2.1.20; covered by the outer `org.jetbrains.kotlin` rule)
+- `org.jetbrains.kotlin:kotlin-stdlib:2.4.21` — `kotlin.*`
+- `org.jetbrains.kotlin:kotlin-script-runtime:2.4.21` — `kotlin.*`
 - `org.jetbrains.kotlin:kotlin-reflect:1.6.10` — `kotlin.reflect.*` (note
   the version skew from stdlib; not blocking, but worth flagging on bumps)
-- `org.jetbrains.kotlin:kotlin-daemon-embeddable:2.1.20`
-- `org.jetbrains.intellij.deps:trove4j:1.0.20200330` — **`gnu.trove.*`**
-  (not under `kotlin.*` — needs its own relocate rule)
+- `org.jetbrains.kotlin:kotlin-daemon-embeddable:2.4.21`
 - `org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.8.0` —
   **`kotlinx.coroutines.*`** (also not under `kotlin.*` — needs its own
   rule)
@@ -421,7 +421,7 @@ slf4j. Add Kotlin and its bundled IntelliJ artefacts:
 
 The ordering of `relocate` calls is load-bearing. Shadow 9.x evaluates
 relocators via `Iterable<Relocator>.relocateClass` (verified against
-`RelocationContext.kt` at the pinned 9.4.1 tag) which iterates rules in
+`RelocationContext.kt` at the pinned 9.6.1 tag) which iterates rules in
 DSL-insertion order and short-circuits on the first relocator whose
 `canRelocateClass` returns true. The original draft used the imprecise
 phrase "first matching rule per class" — the precise mechanism is
@@ -492,7 +492,7 @@ shadowJar {
 }
 ```
 
-Shadow 9.4.1 (this repo's pinned version) handles Kotlin `@Metadata`
+Shadow 9.6.1 (this repo's pinned version) handles Kotlin `@Metadata`
 and `META-INF/*.kotlin_module` rewriting natively as of Shadow 9.2.1
 (`com.xpdustry.kotlin-shadow-relocator` functionality merged into
 Shadow proper). No extra plugin needed.
@@ -894,7 +894,7 @@ existing Java-only adopter sees zero behaviour change).
 
 **Outcome vs. plan:**
 
-- Embeddable wired in at `kotlin-compiler-embeddable:2.1.20`
+- Embeddable wired in at `kotlin-compiler-embeddable:2.4.21`
   (`compileOnly` in core, `implementation` in gradle as planned).
 - `KotlinLanguageParser` shipped under
   `io.affectedtests.core.discovery` (package-private), owning the
@@ -1169,8 +1169,8 @@ for fail-closed behaviour).
 - Strategy fallback sites: `UsageStrategy#metadataOrGet`, `ImplementationStrategy#metadataOrGet`, `TransitiveStrategy#metadataOrGet` (each takes a JavaParser-typed `fallbackParser` today; PR #2 reroutes through `LanguageParser`)
 - Hint site: `affected-tests-gradle/src/main/java/io/affectedtests/gradle/AffectedTestTask.java#appendUnmappedFileHint`
 - Shading site: `affected-tests-gradle/build.gradle#shadowJar`
-- Shadow source: `RelocationContext.kt`, `SimpleRelocator.kt` at the pinned 9.4.1 tag of GradleUp/shadow
-- Embeddable POM: `repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.1.20/`
+- Shadow source: `RelocationContext.kt`, `SimpleRelocator.kt` at the pinned 9.6.1 tag of GradleUp/shadow
+- Embeddable POM: `repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.4.21/`
 - Lifecycle reference impls: `fwcd/kotlin-language-server` (`org.javacs.kt.compiler.Compiler`); Detekt's `KtCompiler`
 - Shading-failure-mode evidence: `bazel-contrib/rules_kotlin#624` (Missing extension point), `gradle/plugin-portal-requests#150` (empirical upload size threshold)
 

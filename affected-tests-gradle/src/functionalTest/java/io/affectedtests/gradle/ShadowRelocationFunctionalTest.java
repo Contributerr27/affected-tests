@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.*;
  *       classpath collisions.</li>
  *   <li><strong>Misordered relocate rules</strong> (Shadow 9.x evaluates
  *       relocators in DSL-insertion order with first-match-wins semantics,
- *       per {@code RelocationContext.kt} at the pinned 9.4.1 tag) silently
+ *       per {@code RelocationContext.kt} at the pinned 9.6.1 tag) silently
  *       double-relocate already-relocated nested namespaces. Putting
  *       {@code org.jetbrains.kotlin} before its more-specific
  *       {@code org.jetbrains.kotlin.com.intellij} sibling produces
