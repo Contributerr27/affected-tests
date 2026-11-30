@@ -1,6 +1,7 @@
 package io.affectedtests.core.discovery;
 
 import io.affectedtests.core.util.LogSanitizer;
+import org.jetbrains.kotlin.cli.FrontendConfigurationKeys;
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector;
 import org.jetbrains.kotlin.cli.jvm.compiler.EnvironmentConfigFiles;
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment;
@@ -11,6 +12,7 @@ import org.jetbrains.kotlin.com.intellij.openapi.util.Computable;
 import org.jetbrains.kotlin.com.intellij.openapi.util.Disposer;
 import org.jetbrains.kotlin.com.intellij.psi.PsiErrorElement;
 import org.jetbrains.kotlin.com.intellij.psi.util.PsiTreeUtil;
+import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar;
 import org.jetbrains.kotlin.config.CommonConfigurationKeys;
 import org.jetbrains.kotlin.config.CompilerConfiguration;
 import org.jetbrains.kotlin.psi.KtAnnotationEntry;
@@ -376,6 +378,8 @@ final class KotlinLanguageParser implements LanguageParser {
                         MessageCollector.Companion.getNONE());
                 config.put(CommonConfigurationKeys.MODULE_NAME,
                         "affected-tests-kotlin-parser");
+                config.put(FrontendConfigurationKeys.EXTENSIONS_STORAGE,
+                        new CompilerPluginRegistrar.ExtensionStorage());
                 env = KotlinCoreEnvironment.createForProduction(
                         parent, config, EnvironmentConfigFiles.JVM_CONFIG_FILES);
                 this.parentDisposable = parent;

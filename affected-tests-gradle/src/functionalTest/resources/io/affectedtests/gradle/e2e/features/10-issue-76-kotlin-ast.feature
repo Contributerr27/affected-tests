@@ -190,7 +190,7 @@ Feature: Issue #76 PR #4 — Kotlin AST first-class
     # escalates to FULL_SUITE. The hint is verbatim "Kotlin file
     # failed to parse with embeddable {version}; counted into
     # DISCOVERY_INCOMPLETE." with the version slot filled by
-    # KotlinDiagnostics.EMBEDDABLE_VERSION (currently 2.1.20).
+    # KotlinDiagnostics.EMBEDDABLE_VERSION (currently 2.4.21).
     Given the affected-tests DSL contains:
       """
           mode = 'strict'
@@ -221,7 +221,7 @@ Feature: Issue #76 PR #4 — Kotlin AST first-class
     When the affected-tests task runs with "--explain"
     Then the task succeeds
     And the situation is DISCOVERY_INCOMPLETE
-    And the output contains "Kotlin file failed to parse with embeddable 2.1.20; counted into DISCOVERY_INCOMPLETE."
+    And the output contains "Kotlin file failed to parse with embeddable 2.4.21; counted into DISCOVERY_INCOMPLETE."
 
   Scenario: K10-MISMATCH — .kt with declared package different from path-derived emits the mismatch hint
     # Pins the third pinned --explain string: a Kotlin file whose

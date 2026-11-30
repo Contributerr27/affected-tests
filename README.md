@@ -147,6 +147,11 @@ Field-by-field semantics:
 
 The text format remains the default — JSON is opt-in. Switching format never invalidates a Gradle cached execution because `--explain-format` only changes lifecycle logging, never the set of tests Gradle would actually run.
 
+Need operational help? See
+[Troubleshooting & Performance Tuning](docs/TROUBLESHOOTING.md)
+for shallow clone setup, cache invalidation, parser opt-outs, and
+`--explain` recipes.
+
 That's it. With zero config, the plugin will:
 
 - Diff against `origin/master` (including uncommitted + staged changes).
@@ -444,7 +449,7 @@ The pipeline is five stages: **detect** what changed, **bucket** each path (igno
 - **Kotlin AST: default-on (PR #4 of issue [#76](https://github.com/vedanthvdev/affected-tests/issues/76)).** `.kt` sources participate in AST-driven discovery on every run, the same way `.java` does. The path-derived fallback PR #1 introduced (a `Foo.kt` with sibling `FooTest.kt` selecting via the naming-convention strategy, top-level functions in `Util.kt` emitting a synthetic `UtilKt` FQN) still runs underneath, but the AST path now feeds UsageStrategy direct-import, ImplementationStrategy supertype walk, and TransitiveStrategy reference graph the same `FileMetadata` shape Java produces. `--explain` surfaces four pinned strings — `Kotlin source AST-mapped to FQN ...`, `Kotlin file failed to parse with embeddable ...; counted into DISCOVERY_INCOMPLETE`, `Kotlin file ... declares package X but path-derives to Y; AST-driven strategies use the declared package, naming strategy uses the path-derived FQN`, and `Kotlin embeddable failed to load: ...; treating .kt files as unparseable for this run` — so adopters can audit the AST path on every run. Three Phase-2 limitations carry forward: (1) `@file:JvmName(...)` is detected and surfaced via `--explain` but the synthetic class name still uses the `<basename>Kt` shape (a follow-up issue tracks honouring the override); (2) the parser focuses on Kotlin/JVM and prunes the JS / Native / WASM / FIR-analysis / IR-codegen subsystems from the shadow JAR for size, so any future Kotlin Multiplatform feature that depends on those subsystems is not reachable through this plugin; (3) the `KotlinCoreEnvironment` underpinning the parser registers a process-wide static MockApplication on first use — adopters running multi-module Gradle builds with `org.gradle.parallel=true` who hit a bootstrap collision across subprojects can flip `affectedTests { kotlinEnabled = false }` (the documented escape hatch) to fall back to the Phase 1 path-derived shape on `.kt` files. See [`docs/PHASE-2-KOTLIN-AST.md`](docs/PHASE-2-KOTLIN-AST.md) for the four-PR sequence.
 - **Other JVM polyglot files still unmapped.** `.kts`, `.groovy`, and `.scala` changes still fall through to the `unmapped` bucket and — under the default `ci` / `strict` profiles — escalate to `FULL_SUITE` via `UNMAPPED_FILE`. Tracking issue: [#47](https://github.com/vedanthvdev/affected-tests/issues/47).
   - Workaround for "Java production + Groovy/Scala tests" repos: route those test files into `outOfScopeTestDirs` so a non-Java/Kotlin-only edit lands in `ALL_FILES_OUT_OF_SCOPE` (`SKIPPED`) instead of escalating; combine with a separate Gradle task that runs those tests unconditionally on every MR.
-- **Gradle 9.3+ only.** The published plugin is built against the current Gradle wrapper (currently 9.5.1) and requires Java 21+ on the classpath. Older Gradle versions are not supported.
+- **Gradle 9.3+ only.** The published plugin is built against the current Gradle wrapper (currently 9.9.3) and requires Java 21+ on the classpath. Older Gradle versions are not supported.
 - **In-process git read.** Diff resolution uses JGit reading the working-tree `.git` directory directly. Bare repos, alternate worktrees that don't have their own `.git/objects`, and shallow clones with the base ref outside the fetched history are not supported — the engine logs a JGit error and escalates to `FULL_SUITE`.
 
 <p align="center">

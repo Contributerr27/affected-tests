@@ -17,6 +17,14 @@ build-level `--dry-run` before any task option, so
 is removed, the collision is documented in §3.6, and a functional
 scenario pins the behaviour so the doc cannot drift back.
 
+### Documentation
+
+- Added `docs/TROUBLESHOOTING.md` as the central operator guide for
+  performance tuning, shallow-clone and in-process git failures,
+  discovery-incomplete runs, platform notes, cache invalidation,
+  diagnostic recipes, and useful bug reports. README and CONTRIBUTING
+  now link to it.
+
 ### Added — `headerEdges` discovery strategy (issue #132)
 
 Adds a fifth, default-on discovery strategy that closes the Spring DI
